@@ -1,0 +1,63 @@
+# West manifest for the ThinkPad keyboard adapter firmware (ZMK on RP2350B).
+#
+# ORDER MATTERS: west keeps the FIRST definition of a project, so the overrides
+# (hal_rpi_pico, zephyr) must come before the zmk entry that imports app/west.yml.
+manifest:
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+    - name: fork
+      url-base: https://github.com/bulat-chu
+
+  projects:
+    # fork of zephyrproject-rtos/hal_rpi_pico (xosc.c start-up delay)
+    - name: hal_rpi_pico
+      remote: fork
+      revision: tp-adapter          # later: pin to a commit SHA
+      path: modules/hal/rpi_pico
+      groups:
+        - hal
+
+    # fork of zmkfirmware/zephyr (GPIO32..47 driver, GPIO ISR)
+    # keep the import block identical to the "zephyr" entry in zmk.git/app/west.yml
+    - name: zephyr
+      remote: fork
+      revision: tp-adapter          # later: pin to a commit SHA
+      clone-depth: 1
+      import:
+        name-blocklist:
+          - ci-tools
+          - hal_altera
+          - hal_cypress
+          - hal_infineon
+          - hal_microchip
+          - hal_nxp
+          - hal_openisa
+          - hal_xtensa
+          - hal_st
+          - hal_ti
+          - loramac-node
+          - mcuboot
+          - mcumgr
+          - net-tools
+          - openthread
+          - edtt
+          - trusted-firmware-m
+
+    # fork of zmkfirmware/zmk (matrix scan: Hi-Z columns, debounce)
+    - name: zmk
+      remote: fork
+      revision: tp-adapter          # later: pin to a commit SHA
+      path: zmk.git
+      import: app/west.yml
+
+    # fork of the PS/2 TrackPoint driver (buttons, scroll, restart/toggle/sleep)
+    - name: kb_zmk_ps2_mouse_trackpoint_driver
+      remote: fork
+      revision: tp-adapter          # later: pin to a commit SHA
+      path: zmk-modules/kb_zmk_ps2_mouse_trackpoint_driver
+
+  self:
+    path: zmk-thinkpad-adapter
