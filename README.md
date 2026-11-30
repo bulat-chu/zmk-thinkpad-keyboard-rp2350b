@@ -28,9 +28,7 @@ The forks (all on branch `tp-adapter`):
 
 ```bash
 mkdir zmk-workspace && cd zmk-workspace
-west init -m https://github.com/bulat-chu/zmk-thinkpad-keyboard-rp2350b
-
- --mf config/west.yml .
+west init -m https://github.com/bulat-chu/zmk-thinkpad-keyboard-rp2350b --mf config/west.yml .
 west update
 west zephyr-export
 pip install -r zephyr/scripts/requirements-base.txt
@@ -39,8 +37,8 @@ pip install -r zephyr/scripts/requirements-base.txt
 ## Build and flash
 
 ```bash
-./zmk-thinkpad-adapter/build.sh            # release build
-./zmk-thinkpad-adapter/build.sh -S zmk-usb-logging   # debug build (adds a serial log port)
+./zmk-thinkpad-keyboard-rp2350b/build.sh            # release build
+./zmk-thinkpad-keyboard-rp2350b/build.sh -S zmk-usb-logging   # debug build (adds a serial log port)
 ```
 
 1. Hold BOOT (SW3), plug in USB, release: the drive `RP2350` appears.
