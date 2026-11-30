@@ -41,7 +41,7 @@ pip install -r zephyr/scripts/requirements-base.txt
 ./zmk-thinkpad-keyboard-rp2350b/build.sh -S zmk-usb-logging   # debug build (adds a serial log port)
 ```
 
-1. Hold BOOT (SW3), plug in USB, release: the drive `RP2350` appears.
+1. Hold BOOT (SW3), plug in USB or just push and release RESET, release BOOT: the drive `RP2350` appears.
 2. Copy `build/tp_diag/zephyr/zmk.uf2` to that drive.
 
 ## Changing something
