@@ -1,0 +1,66 @@
+config TP_INDICATORS
+    bool "Caps Lock LED and NumLock layer follow the host, power LED effects"
+    default y
+    select ZMK_HID_INDICATORS
+    help
+      Follows the host Caps Lock / Num Lock state: drives the Caps Lock LED
+      (devicetree node label "caps_led") and keeps a layer active while the
+      host Num Lock is on. Also animates the power LED (label "power_led").
+
+if TP_INDICATORS
+
+config TP_NUMLOCK_LAYER
+    int "Layer index that is active while host Num Lock is on"
+    default 1
+
+config TP_POWER_LED_GPIO
+    int "GPIO number of the power LED (must be a PWM-capable pin)"
+    default 32
+    help
+      Must match the pin used by the "power_led" devicetree node
+      (gpio1 pin 0 is GPIO32). The LED is driven with hardware PWM.
+
+config TP_POWER_LED_SUSPEND_BLINK
+    bool "Breathe the power LED while the USB host is suspended"
+    default y
+
+config TP_POWER_LED_BREATHE_MS
+    int "Period of one breath while the host is suspended (ms)"
+    default 3000
+
+config TP_POWER_LED_WAKE_BLINKS
+    int "Number of smooth blinks after connect / wake-up"
+    default 3
+
+config TP_POWER_LED_WAKE_MS
+    int "Total duration of the wake-up blinks (ms)"
+    default 1500
+
+config TP_SUSPEND_MATRIX_OFF
+    bool "Stop scanning the key matrix while the USB host is suspended"
+    default y
+    help
+      Only the separate Fn and Power inputs stay active and can wake the computer.
+
+config TP_SUSPEND_TRACKPOINT_OFF
+    bool "Hold the TrackPoint in reset while the USB host is suspended"
+    default y
+    help
+      Requires patch_tp_sleep.py applied to the TrackPoint module
+      (provides zmk_mouse_ps2_set_host_asleep). Set to n if the module is not patched.
+
+config TP_WAKE_POSITION_POWER
+    int "Keymap position of the Power key (wakes the host)"
+    default 128
+
+config TP_WAKE_POSITION_FN
+    int "Keymap position of the Fn key (wakes the host)"
+    default 129
+
+config TP_OLD_LAYER_API
+    bool "Use the old single-argument ZMK layer API"
+    help
+      Enable if the build fails with "too many arguments" or an unknown
+      zmk_keymap_layer_index_to_id (older ZMK versions).
+
+endif
