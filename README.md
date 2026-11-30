@@ -1,2 +1,62 @@
-# zmk-thinkpad-adapter
-Classic ThinkPad keyboard on the RP2350B
+# ThinkPad keyboard adapter: ZMK on RP2350B
+
+Firmware for a [USB adapter](https://github.com/bulat-chu/ThinkPad-Classic-Keyboard-USB-Adapter) for ThinkPad 7 row keyboards (RP2350B, ZMK, TrackPoint over PS/2).
+
+## What is in this repository
+
+- `config/west.yml`: west manifest. It pins the forks that carry the changes.
+- `config/boards/shields/tp_diag/`: shield (overlay, keymap, conf).
+- `modules/tp_indicators/`: own module (Caps Lock LED, NumLock layer, power LED, sleep handling).
+- `build.sh`: build script.
+
+The forks (all on branch `tp-adapter`):
+
+| Project | Fork of | What changed |
+|---|---|---|
+| `zmk` | zmkfirmware/zmk | matrix scan: Hi-Z columns, debounce |
+| `zephyr` | zmkfirmware/zephyr | GPIO32..47 driver, faster GPIO interrupt handler |
+| `hal_rpi_pico` | zephyrproject-rtos/hal_rpi_pico | longer crystal start-up delay |
+| `kb_zmk_ps2_mouse_trackpoint_driver` | PS/2 TrackPoint driver | buttons, scroll, restart/toggle/sleep |
+
+## Requirements
+
+`git`, `cmake`, `ninja`, `dtc`, Python 3, `west` (`pip install west`) and the ARM GNU toolchain
+(`arm-none-eabi-gcc`). The build script assumes the toolchain is in `/usr`
+(override with `GNUARMEMB_TOOLCHAIN_PATH`).
+
+## Set up the workspace
+
+```bash
+mkdir zmk-workspace && cd zmk-workspace
+west init -m https://github.com/bulat-chu/zmk-thinkpad-keyboard-rp2350b
+
+ --mf config/west.yml .
+west update
+west zephyr-export
+pip install -r zephyr/scripts/requirements-base.txt
+```
+
+## Build and flash
+
+```bash
+./zmk-thinkpad-adapter/build.sh            # release build
+./zmk-thinkpad-adapter/build.sh -S zmk-usb-logging   # debug build (adds a serial log port)
+```
+
+1. Hold BOOT (SW3), plug in USB, release: the drive `RP2350` appears.
+2. Copy `build/tp_diag/zephyr/zmk.uf2` to that drive.
+
+## Changing something
+
+1. Edit and commit in the right project (for example `cd zephyr && git checkout tp-adapter`), then push.
+2. For reproducible builds, pin each project in `config/west.yml` to a commit SHA
+   (`west list -f "{name} {sha}"`) instead of the branch name, then `west update`.
+3. Changes to the shield or to `tp_indicators` are edited here and committed in this repository.
+
+## Linux: allow the adapter to wake the computer
+
+```bash
+echo 'ACTION=="add", SUBSYSTEM=="usb", ATTR{product}=="TP-RP2350B-Diag", ATTR{power/wakeup}="enabled"' \
+  | sudo tee /etc/udev/rules.d/90-tp-diag-wakeup.rules
+sudo udevadm control --reload
+```
