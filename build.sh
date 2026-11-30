@@ -4,7 +4,7 @@
 set -euo pipefail
 
 TOP="$(west topdir)"
-REPO="$TOP/zmk-thinkpad-adapter"
+REPO="$TOP/zmk-thinkpad-keyboard-rp2350b"
 
 export ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-gnuarmemb}"
 export GNUARMEMB_TOOLCHAIN_PATH="${GNUARMEMB_TOOLCHAIN_PATH:-/usr}"
