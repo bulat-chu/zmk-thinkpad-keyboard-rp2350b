@@ -1,0 +1,99 @@
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/matrix_transform.h>
+#include <dt-bindings/zmk/mouse_settings.h>
+
+/*
+ * ThinkPad X20x JP keyboard, ported from the QMK keymap.
+ * Matrix: rows 0..7 = SENSE0..7, cols 0..15 = DRV0..15.
+ * Row 8: col 0 = PWRSWITCH, col 1 = HOTKEY (Fn).
+ *
+ * Layer 0: main JP, 1: NumPad (active while host Num Lock is on, see tp_indicators module), 2: Fn (hold Fn key).
+ */
+
+/* Raw consumer usages copied from the QMK custom keycodes */
+#define CK_SCRSVR (ZMK_HID_USAGE(HID_USAGE_CONSUMER, 0xA0))
+#define CK_BATT   (ZMK_HID_USAGE(HID_USAGE_CONSUMER, 0xF4))
+#define CK_RFKILL (ZMK_HID_USAGE(HID_USAGE_CONSUMER, 0xF7))
+#define CK_DISP   (ZMK_HID_USAGE(HID_USAGE_CONSUMER, 0xEB))
+#define CK_LNCH1  (ZMK_HID_USAGE(HID_USAGE_CONSUMER, 0x9C))
+
+/ {
+    default_transform: keymap_transform_0 {
+        compatible = "zmk,matrix-transform";
+        columns = <16>;
+        rows = <9>;
+        map = <
+            RC(0,0) RC(0,1) RC(0,2) RC(0,3) RC(0,4) RC(0,5) RC(0,6) RC(0,7) RC(0,8) RC(0,9) RC(0,10) RC(0,11) RC(0,12) RC(0,13) RC(0,14) RC(0,15)
+            RC(1,0) RC(1,1) RC(1,2) RC(1,3) RC(1,4) RC(1,5) RC(1,6) RC(1,7) RC(1,8) RC(1,9) RC(1,10) RC(1,11) RC(1,12) RC(1,13) RC(1,14) RC(1,15)
+            RC(2,0) RC(2,1) RC(2,2) RC(2,3) RC(2,4) RC(2,5) RC(2,6) RC(2,7) RC(2,8) RC(2,9) RC(2,10) RC(2,11) RC(2,12) RC(2,13) RC(2,14) RC(2,15)
+            RC(3,0) RC(3,1) RC(3,2) RC(3,3) RC(3,4) RC(3,5) RC(3,6) RC(3,7) RC(3,8) RC(3,9) RC(3,10) RC(3,11) RC(3,12) RC(3,13) RC(3,14) RC(3,15)
+            RC(4,0) RC(4,1) RC(4,2) RC(4,3) RC(4,4) RC(4,5) RC(4,6) RC(4,7) RC(4,8) RC(4,9) RC(4,10) RC(4,11) RC(4,12) RC(4,13) RC(4,14) RC(4,15)
+            RC(5,0) RC(5,1) RC(5,2) RC(5,3) RC(5,4) RC(5,5) RC(5,6) RC(5,7) RC(5,8) RC(5,9) RC(5,10) RC(5,11) RC(5,12) RC(5,13) RC(5,14) RC(5,15)
+            RC(6,0) RC(6,1) RC(6,2) RC(6,3) RC(6,4) RC(6,5) RC(6,6) RC(6,7) RC(6,8) RC(6,9) RC(6,10) RC(6,11) RC(6,12) RC(6,13) RC(6,14) RC(6,15)
+            RC(7,0) RC(7,1) RC(7,2) RC(7,3) RC(7,4) RC(7,5) RC(7,6) RC(7,7) RC(7,8) RC(7,9) RC(7,10) RC(7,11) RC(7,12) RC(7,13) RC(7,14) RC(7,15)
+            RC(8,0) RC(8,1)
+        >;
+    };
+
+    behaviors {
+        /* Hold >= 500 ms: power key; short tap: nothing (as in QMK) */
+        pwr_ht: power_hold_tap {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <500>;
+            bindings = <&kp>, <&none>;
+        };
+		ms: mouse_setting {
+            compatible = "zmk,behavior-mouse-setting";
+            #binding-cells = <1>;
+        };
+    };
+
+		keymap {
+		compatible = "zmk,keymap";
+
+		default_layer {
+			bindings = <
+				&kp LALT        &none         &kp UP          &none         &none           &kp ESC          &none         &none         &none         &kp F4        &kp SQT           &kp G         &kp INT_HENKAN           &kp F5        &kp F6            &kp H
+				&none           &kp LCTRL     &kp HOME        &none         &kp PG_UP       &kp GRAVE        &kp INS       &kp F1        &kp DEL       &kp F2        &kp MINUS         &kp N5        &kp F8                   &kp F9        &kp EQUAL         &kp N6
+				&none           &none         &none           &kp LSHIFT    &none           &kp TAB          &kp LGUI      &kp CAPS      &kp C_VOL_DN  &kp F3        &kp LEFT_BRACKET  &kp T         &kp F7                   &kp BSPC      &kp RIGHT_BRACKET &kp Y
+				&kp SLCK        &none         &none           &none         &kp LGUI        &kp Q            &none         &kp W         &kp C_VOL_UP  &kp E         &kp P             &kp R         &kp O                    &kp INT_YEN   &kp I             &kp U
+				&kp RALT        &none         &kp LEFT        &none        &kp C_AC_FORWARD &kp INT_MUHENKAN &kp RIGHT     &none         &kp DOWN      &none         &kp FSLH          &kp B         &kp INT_KATAKANAHIRAGANA &kp SPACE     &kp INT_RO        &kp N
+				&none           &kp RCTRL     &kp PAUSE_BREAK &kp RSHIFT    &kp C_AC_BACK   &kp Z            &none         &kp X         &kp F20       &kp C         &kp NON_US_HASH   &kp V         &kp DOT                  &kp RET       &kp COMMA         &kp M
+				&kp PSCRN       &none         &kp END         &none         &kp PG_DN       &kp N1           &kp F12       &kp N2        &kp F11       &kp N3        &kp N0            &kp N4        &kp N9                   &kp F10       &kp N8            &kp N7
+				&none           &none         &none           &none         &kp K_APP       &kp A            &none         &kp S         &kp C_MUTE    &kp D         &kp SEMI          &kp F         &kp L                    &none         &kp K             &kp J
+				&pwr_ht K_POWER 0             &mo 2
+			>;
+		};
+
+		numpad_layer {
+			bindings = <
+				&trans          &trans        &trans          &trans        &trans          &trans           &trans        &trans        &trans        &trans        &trans            &trans        &trans                   &trans        &trans            &trans
+				&trans          &trans        &trans          &trans        &trans          &trans           &trans        &trans        &trans        &trans        &trans            &trans        &trans                   &trans        &trans            &trans
+				&trans          &trans        &trans          &trans        &trans          &trans           &trans        &trans        &trans        &trans        &kp KP_ENTER      &trans        &trans                   &trans        &trans            &trans
+				&kp KP_NUMLOCK  &trans        &trans          &trans        &trans          &trans           &trans        &trans        &trans        &trans        &kp KP_MULTIPLY   &trans        &kp KP_N6                &trans        &kp KP_N5         &kp KP_N4
+				&trans          &trans        &trans          &trans        &trans          &trans           &trans        &trans        &trans        &trans        &kp KP_PLUS       &trans        &trans                   &trans        &trans            &trans
+				&trans          &trans        &trans          &trans        &trans          &trans           &trans        &trans        &trans        &trans        &trans            &trans        &kp KP_DOT               &trans        &trans            &kp KP_N0
+				&trans          &trans        &trans          &trans        &trans          &trans           &trans        &trans        &trans        &trans        &kp KP_SLASH      &trans        &kp KP_N9                &trans        &kp KP_N8         &kp KP_N7
+				&trans          &trans        &trans          &trans        &trans          &trans           &trans        &trans        &trans        &trans        &kp KP_MINUS      &trans        &kp KP_N3                &trans        &kp KP_N2         &kp KP_N1
+				&trans          &trans
+			>;
+		};
+
+		fn_layer {
+			bindings = <
+				&none           &none         &kp C_STOP      &none         &none           &none            &none         &none         &kp CK_LNCH1  &kp C_SLEEP   &none			   &none         &none                &kp CK_RFKILL		&kp C_MEDIA_VIDEOPHONE &none
+				&none           &none         &kp C_BRI_UP    &none         &none           &none            &none         &none         &none         &kp C_AL_LOCK &kp CK_SCRSVR     &none         &ms MS_TP_TOGGLE     &ms MS_TP_RESTART &kp C_EJECT   	  &none
+				&none           &none         &none           &trans        &none           &none            &none         &none         &none         &none         &kp CK_BATT       &none         &none                    &kp CK_DISP   &none             &none
+				&kp KP_NUMLOCK  &none         &none           &none         &none           &none            &none         &none         &none         &none         &none             &none         &none                    &none         &none             &none
+				&none           &none         &kp C_PREV      &none         &none           &none            &kp C_NEXT    &none         &kp C_PP      &none         &none             &none         &none                &kp C_AC_SEARCH   &kp C_AC_SEARCH   &none
+				&none           &none         &kp PAUSE_BREAK &trans        &none           &none            &none         &none         &none         &none         &none             &none         &none                    &none         &none             &none
+				&kp SYSREQ      &none         &kp C_BRI_DN    &none         &none           &kp F13          &none         &kp F14       &none         &kp F15       &none             &kp F16       &none                    &none         &none             &none
+				&none           &none         &none           &none         &none           &none            &none         &none         &none         &kp F20       &none             &none         &none                    &none         &none             &none
+				&trans          &trans
+			>;
+		};
+	};
+};

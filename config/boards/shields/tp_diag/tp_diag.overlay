@@ -1,0 +1,156 @@
+#include <dt-bindings/zmk/matrix_transform.h>
+#include <dt-bindings/gpio/gpio.h>
+
+#include <dt-bindings/zmk/input_transform.h>
+#include <input/processors.dtsi>
+
+&gpio0 {
+    status = "okay";
+    ngpios = <32>;
+    leds_off_hog {
+        gpio-hog;
+        gpios = <3 GPIO_ACTIVE_LOW>, <4 GPIO_ACTIVE_LOW>, <5 GPIO_ACTIVE_LOW>;
+        output-low; 
+    };
+};
+
+/ {
+    leds {
+        compatible = "gpio-leds";
+        caps_led: caps_led {
+            gpios = <&gpio0 4 GPIO_ACTIVE_LOW>;
+        };
+		power_led: power_led {
+            gpios = <&gpio1 0 GPIO_ACTIVE_LOW>;  /* GPIO32 */
+        };
+    };
+};
+
+/ {
+    chosen {
+        zmk,kscan = &kscan_composite;
+        zmk,matrix-transform = &default_transform;
+    };
+
+    gpio1: gpio-hi {
+        compatible = "raspberrypi,pico-gpio-hi";
+        gpio-controller;
+        #gpio-cells = <2>;
+        ngpios = <16>;
+        status = "okay";
+    };
+
+
+/* 1. Контроллер шины PS/2 на GPIO1 (CLK) и GPIO0 (DATA) */
+    gpio_ps2: gpio_ps2 {
+        compatible = "gpio-ps2";
+        status = "okay";
+        scl-gpios = <&gpio0 1 GPIO_ACTIVE_HIGH>; /* TP4-CLK-3V3  */
+        sda-gpios = <&gpio0 0 GPIO_ACTIVE_HIGH>; /* TP4-DATA-3V3 */
+    };
+
+    /* 2. Устройство TrackPoint на шине PS/2 с пином сброса GPIO2 */
+    mouse_ps2: mouse_ps2 {
+        compatible = "zmk,input-mouse-ps2";
+        status = "okay";
+        ps2-device = <&gpio_ps2>;
+        rst-gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>; /* TP4-RESET-3V3 */
+        tp-sensitivity = <128>;
+    };
+
+    /* 3. Слушатель ввода ZMK — перенаправляет пакеты TrackPoint в USB HID Mouse */
+    mouse_ps2_input_listener: mouse_ps2_input_listener {
+        compatible = "zmk,input-listener";
+        status = "okay";
+        device = <&mouse_ps2>;
+    };
+    kscan_composite: kscan_composite {
+        compatible = "zmk,kscan-composite";
+        rows = <10>;
+        columns = <16>;
+
+        matrix {
+            kscan = <&kscan_matrix>;
+        };
+
+        direct {
+            kscan = <&kscan_direct>;
+            row-offset = <8>;
+        };
+
+        hi {
+            kscan = <&kscan_hi>;
+            row-offset = <9>;
+        };
+    };
+
+    kscan_matrix: kscan_matrix {
+        compatible = "zmk,kscan-gpio-matrix";
+        diode-direction = "col2row";
+        debounce-press-ms = <30>;
+        debounce-release-ms = <30>;
+
+		col-gpios
+			= <&gpio0 10 GPIO_ACTIVE_LOW>  /* QMK col 0  */
+			, <&gpio0 11 GPIO_ACTIVE_LOW>  /* col 1  */
+			, <&gpio0 12 GPIO_ACTIVE_LOW>  /* col 2  */
+			, <&gpio0 13 GPIO_ACTIVE_LOW>  /* col 3  */
+			, <&gpio0 14 GPIO_ACTIVE_LOW>  /* col 4  */
+			, <&gpio0 15 GPIO_ACTIVE_LOW>  /* col 5  */
+			, <&gpio0 16 GPIO_ACTIVE_LOW>  /* col 6  */
+			, <&gpio0 17 GPIO_ACTIVE_LOW>  /* col 7  */
+			, <&gpio0 18 GPIO_ACTIVE_LOW>  /* col 8  */
+			, <&gpio0 19 GPIO_ACTIVE_LOW>  /* col 9  */
+			, <&gpio0 20 GPIO_ACTIVE_LOW>  /* col 10 */
+			, <&gpio0 21 GPIO_ACTIVE_LOW>  /* col 11 */
+			, <&gpio0 22 GPIO_ACTIVE_LOW>  /* col 12 */
+			, <&gpio0 23 GPIO_ACTIVE_LOW>  /* col 13 */
+			, <&gpio0 24 GPIO_ACTIVE_LOW>  /* col 14 */
+			, <&gpio0 25 GPIO_ACTIVE_LOW>  /* col 15 */
+			;
+
+		row-gpios
+			= <&gpio0 30 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* row 0 */
+			, <&gpio0 29 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* row 1 */
+			, <&gpio0 28 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* row 2 */
+			, <&gpio0 27 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* row 3 */
+			, <&gpio0 7  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* row 4 */
+			, <&gpio0 8  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* row 5 */
+			, <&gpio0 9  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* row 6 */
+			, <&gpio0 26 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* row 7 */
+			;
+    };
+
+    kscan_direct: kscan_direct {
+        compatible = "zmk,kscan-gpio-direct";
+        input-gpios
+			= <&gpio0 6  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Row 8, Col 0 = PWRSWITCH */
+			, <&gpio0 31 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Row 8, Col 1 = HOTKEY (Fn) */
+			;
+    };
+
+    kscan_hi: kscan_hi {
+        compatible = "zmk,kscan-gpio-direct";
+        input-gpios
+            = <&gpio1 1  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 1  = GPIO33 */
+            , <&gpio1 2  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 2  = GPIO34 */
+            , <&gpio1 3  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 3  = GPIO35 */
+            , <&gpio1 4  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 4  = GPIO36 */
+            , <&gpio1 5  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 5  = GPIO37 */
+            , <&gpio1 6  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 6  = GPIO38 */
+            , <&gpio1 7  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 7  = GPIO39 */
+            , <&gpio1 8  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 8  = GPIO40 */
+            , <&gpio1 9  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 9  = GPIO41 */
+            , <&gpio1 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 10 = GPIO42 */
+            , <&gpio1 11 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 11 = GPIO43 */
+            , <&gpio1 12 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 12 = GPIO44 */
+            , <&gpio1 13 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 13 = GPIO45 */
+            , <&gpio1 14 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 14 = GPIO46 */
+            , <&gpio1 15 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* Col 15 = GPIO47 */
+            ;
+    };
+};
+
+&mouse_ps2_input_listener {
+    input-processors = <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>;
+};

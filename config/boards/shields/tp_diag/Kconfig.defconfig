@@ -1,0 +1,6 @@
+if SHIELD_TP_DIAG
+
+config ZMK_KEYBOARD_NAME
+    default "TP-RP2350B-Diag"
+
+endif
