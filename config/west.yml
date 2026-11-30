@@ -60,4 +60,4 @@ manifest:
       path: zmk-modules/kb_zmk_ps2_mouse_trackpoint_driver
 
   self:
-    path: zmk-thinkpad-adapter
+    path: zmk-thinkpad-keyboard-rp2350b
