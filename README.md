@@ -2,6 +2,14 @@
 
 Firmware for a [USB adapter](https://github.com/bulat-chu/ThinkPad-Classic-Keyboard-USB-Adapter) for ThinkPad 7 row keyboards (RP2350B, ZMK, TrackPoint over PS/2).
 
+## Features
+
+- Full ThinkPad matrix (8x16) with the keymap ported from QMK; layers: main (JP), NumPad, Fn (hold the Fn key).
+- TrackPoint over PS/2: Y inversion, scroll with the middle button, restart / on-off toggle on a key in the Fn layer.
+- Caps Lock LED and the NumPad layer follow the host's Caps/Num Lock state.
+- Power LED (GPIO32, PWM): three blinks on connect/wake, slow breathing while the host sleeps.
+- While the host sleeps the matrix and the TrackPoint are switched off; only Fn and Power wake the computer.
+
 ## What is in this repository
 
 - `config/west.yml`: west manifest. It pins the forks that carry the changes.
@@ -41,7 +49,7 @@ pip install -r zephyr/scripts/requirements-base.txt
 ./zmk-thinkpad-keyboard-rp2350b/build.sh -S zmk-usb-logging   # debug build (adds a serial log port)
 ```
 
-1. Hold BOOT (SW3), plug in USB or just push and release RESET, release BOOT: the drive `RP2350` appears.
+1. Hold BOOT (SW3) and either plug in the USB cable, or, if it is already plugged in, tap RESET (SW1). Then release BOOT: the drive RP2350 appears.
 2. Copy `build/tp_diag/zephyr/zmk.uf2` to that drive.
 
 ## Changing something
@@ -58,3 +66,9 @@ echo 'ACTION=="add", SUBSYSTEM=="usb", ATTR{product}=="TP-RP2350B-Diag", ATTR{po
   | sudo tee /etc/udev/rules.d/90-tp-diag-wakeup.rules
 sudo udevadm control --reload
 ```
+
+
+## Credits and licenses
+
+Based on ZMK and Zephyr (Apache-2.0/MIT) and the PS/2 TrackPoint driver by infused-kim / badjeff.
+The files in this repository are GPL-3.0 (see LICENSE). The forks keep their own licenses.
