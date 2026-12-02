@@ -45,8 +45,8 @@ pip install -r zephyr/scripts/requirements-base.txt
 ## Build and flash
 
 ```bash
-./zmk-thinkpad-keyboard-rp2350b/build.sh            # release build
-./zmk-thinkpad-keyboard-rp2350b/build.sh -S zmk-usb-logging   # debug build (adds a serial log port)
+bash ./zmk-thinkpad-keyboard-rp2350b/build.sh            # release build
+bash ./zmk-thinkpad-keyboard-rp2350b/build.sh -S zmk-usb-logging   # debug build (adds a serial log port)
 ```
 
 1. Hold BOOT (SW3) and either plug in the USB cable, or, if it is already plugged in, tap RESET (SW1). Then release BOOT: the drive RP2350 appears.
