@@ -6,8 +6,8 @@ and a small script on the PC writes the current PipeWire/PulseAudio mute state t
 
 | LED | HID bit | Name in the Linux kernel | Stable name (created by udev) |
 |---|---|---|---|
-| Speaker mute (F1 key) | 5, LED usage `0x09` "Mute" | `/sys/class/leds/inputN::mute` | `/run/tp-adapter/vol_mute_led` |
-| Microphone mute (F4 key) | 6, LED usage `0x4B` "Generic Indicator" | `/sys/class/leds/inputN::misc` | `/run/tp-adapter/mic_mute_led` |
+| Speaker mute | 5, LED usage `0x09` "Mute" | `/sys/class/leds/inputN::mute` | `/run/tp-adapter/vol_mute_led` |
+| Microphone mute | 6, LED usage `0x4B` "Generic Indicator" | `/sys/class/leds/inputN::misc` | `/run/tp-adapter/mic_mute_led` |
 
 The number `N` changes whenever the adapter is re-enumerated, that is why the stable names exist.
 This works on Linux only; on other systems these two LEDs stay off.
