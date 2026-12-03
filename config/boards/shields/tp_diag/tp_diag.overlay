@@ -23,6 +23,12 @@
 		power_led: power_led {
             gpios = <&gpio1 0 GPIO_ACTIVE_LOW>;  /* GPIO32 */
         };
+		vol_mute_led: vol_mute_led {
+            gpios = <&gpio0 3 GPIO_ACTIVE_LOW>;
+        };
+        mic_mute_led: mic_mute_led {
+            gpios = <&gpio0 5 GPIO_ACTIVE_LOW>;
+        };
     };
 };
 
@@ -87,8 +93,8 @@
     kscan_matrix: kscan_matrix {
         compatible = "zmk,kscan-gpio-matrix";
         diode-direction = "col2row";
-        debounce-press-ms = <30>;
-        debounce-release-ms = <30>;
+        debounce-press-ms = <5>;
+        debounce-release-ms = <20>;
 
 		col-gpios
 			= <&gpio0 10 GPIO_ACTIVE_LOW>  /* QMK col 0  */

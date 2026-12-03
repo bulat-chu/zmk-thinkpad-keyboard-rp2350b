@@ -1,0 +1,17 @@
+# TP adapter: readable names and write access for its Mute / Mic-mute LEDs.
+#
+# The names inputN::mute and inputN::misc are fixed by the Linux kernel (LED page usages
+# "Mute" and "Generic Indicator"), so stable symlinks with clear names are created:
+#   /run/tp-adapter/vol_mute_led  ->  /sys/class/leds/inputN::mute   (speaker mute LED)
+#   /run/tp-adapter/mic_mute_led      ->  /sys/class/leds/inputN::misc   (microphone mute LED)
+#
+# Install: sudo cp 90-tp-diag-leds.rules /etc/udev/rules.d/
+#          sudo groupadd -r leds && sudo usermod -aG leds $USER   (then log out and in)
+#          sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=leds --action=add
+
+ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="input*::mute", ATTRS{name}=="*TP-RP2350B*", RUN+="/bin/sh -c 'chgrp leds /sys%p/brightness; chmod g+w /sys%p/brightness; mkdir -p /run/tp-adapter; ln -sfn /sys%p /run/tp-adapter/vol_mute_led'"
+ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="input*::misc", ATTRS{name}=="*TP-RP2350B*", RUN+="/bin/sh -c 'chgrp leds /sys%p/brightness; chmod g+w /sys%p/brightness; mkdir -p /run/tp-adapter; ln -sfn /sys%p /run/tp-adapter/mic_mute_led'"
+
+# remove the symlink when the adapter is unplugged (only if it points to this LED)
+ACTION=="remove", SUBSYSTEM=="leds", KERNEL=="input*::mute", RUN+="/bin/sh -c '[ \"$(readlink /run/tp-adapter/vol_mute_led)\" = \"/sys%p\" ] && rm -f /run/tp-adapter/vol_mute_led'"
+ACTION=="remove", SUBSYSTEM=="leds", KERNEL=="input*::misc", RUN+="/bin/sh -c '[ \"$(readlink /run/tp-adapter/mic_mute_led)\" = \"/sys%p\" ] && rm -f /run/tp-adapter/mic_mute_led'"

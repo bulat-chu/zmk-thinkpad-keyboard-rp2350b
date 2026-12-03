@@ -9,6 +9,9 @@
  *     Connect/wake blinks are a square wave (off/on), breathing is a smooth sine.
  *   - While the USB host is suspended the Caps Lock LED is switched off; only the
  *     power LED stays active.
+ *   - Speaker-mute and microphone-mute LEDs (labels "vol_mute_led", "mic_mute_led"): they follow
+ *     the host (HID LED bits 5 and 6, driven by a script on the PC) or, with
+ *     CONFIG_TP_MUTE_LEDS_FROM_HOST=n, toggle locally on the Mute / Mic-mute keys.
  *   - While the USB host is suspended the TrackPoint is held in reset (it cannot wake the host)
  *     and restarted when the host wakes up (needs patch_tp_sleep.py in the TrackPoint module).
  *   - While the USB host is suspended the key matrix is not scanned (kscan node label
@@ -32,6 +35,7 @@
 #include <zmk/events/hid_indicators_changed.h>
 #include <zmk/events/usb_conn_state_changed.h>
 #include <zmk/events/position_state_changed.h>
+#include <zmk/events/keycode_state_changed.h>
 #include <zmk/usb.h>
 #include <zmk/hid_indicators.h>
 #include <zmk/keymap.h>
@@ -46,6 +50,9 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define IND_NUM_LOCK BIT(0)
 #define IND_CAPS_LOCK BIT(1)
 #define IND_SCROLL_LOCK BIT(2)
+/* extra LED output bits added by patch_zmk_led_usages.py */
+#define IND_MUTE BIT(5)     /* LED page usage 0x09: Linux LED_MUTE  (inputN::mute) */
+#define IND_MIC_MUTE BIT(6) /* LED page usage 0x4B: Linux LED_MISC  (inputN::misc) */
 
 #ifdef CONFIG_TP_OLD_LAYER_API
 #define LAYER_ON(l) zmk_keymap_layer_activate(l)
@@ -90,6 +97,35 @@ static void caps_led_apply(void) {
     gpio_pin_set_dt(&caps_led, caps_host && !usb_suspended);
 #endif
 }
+
+/* ---------------------------------------------------------------- mute LEDs */
+
+#if IS_ENABLED(CONFIG_TP_MUTE_LEDS)
+#if DT_NODE_EXISTS(DT_NODELABEL(vol_mute_led))
+#define HAVE_VOL_LED 1
+static const struct gpio_dt_spec vol_mute_led = GPIO_DT_SPEC_GET(DT_NODELABEL(vol_mute_led), gpios);
+#endif
+#if DT_NODE_EXISTS(DT_NODELABEL(mic_mute_led))
+#define HAVE_MIC_LED 1
+static const struct gpio_dt_spec mic_mute_led = GPIO_DT_SPEC_GET(DT_NODELABEL(mic_mute_led), gpios);
+#endif
+
+/* These LEDs only mirror the key presses, so they can drift from the real mute state if it is
+ * changed elsewhere (on screen, another keyboard). They are off while the host sleeps. */
+static bool vol_muted;
+static bool mic_muted;
+
+static void mute_leds_apply(void) {
+#ifdef HAVE_VOL_LED
+    gpio_pin_set_dt(&vol_mute_led, vol_muted && !usb_suspended);
+#endif
+#ifdef HAVE_MIC_LED
+    gpio_pin_set_dt(&mic_mute_led, mic_muted && !usb_suspended);
+#endif
+}
+#else
+static void mute_leds_apply(void) {}
+#endif
 
 /* ---------------------------------------------------------------- power LED */
 
@@ -238,6 +274,16 @@ static int tp_indicators_init(void) {
         return err;
     }
 #endif
+#ifdef HAVE_VOL_LED
+    if (gpio_is_ready_dt(&vol_mute_led)) {
+        gpio_pin_configure_dt(&vol_mute_led, GPIO_OUTPUT_INACTIVE);
+    }
+#endif
+#ifdef HAVE_MIC_LED
+    if (gpio_is_ready_dt(&mic_mute_led)) {
+        gpio_pin_configure_dt(&mic_mute_led, GPIO_OUTPUT_INACTIVE);
+    }
+#endif
 #ifdef HAVE_POWER_LED
     k_work_init_delayable(&led_work, led_work_handler);
     led_pwm_init();
@@ -263,6 +309,12 @@ static int tp_indicators_listener(const zmk_event_t *eh) {
     caps_host = caps;
     caps_led_apply();
 
+#if IS_ENABLED(CONFIG_TP_MUTE_LEDS) && IS_ENABLED(CONFIG_TP_MUTE_LEDS_FROM_HOST)
+    vol_muted = ev->indicators & IND_MUTE;
+    mic_muted = ev->indicators & IND_MIC_MUTE;
+    mute_leds_apply();
+#endif
+
     if (num) {
         LAYER_ON(CONFIG_TP_NUMLOCK_LAYER);
     } else {
@@ -278,6 +330,7 @@ ZMK_SUBSCRIPTION(tp_indicators, zmk_hid_indicators_changed);
 static int tp_usb_listener(const zmk_event_t *eh) {
     usb_suspended = zmk_usb_get_status() == USB_DC_SUSPEND;
     caps_led_apply();
+    mute_leds_apply();
 #ifdef HAVE_MATRIX
     matrix_apply(usb_suspended);
 #endif
@@ -309,3 +362,26 @@ static int tp_wake_listener(const zmk_event_t *eh) {
 
 ZMK_LISTENER(tp_wake, tp_wake_listener);
 ZMK_SUBSCRIPTION(tp_wake, zmk_position_state_changed);
+
+#if IS_ENABLED(CONFIG_TP_MUTE_LEDS) && !IS_ENABLED(CONFIG_TP_MUTE_LEDS_FROM_HOST)
+/* Mute / Mic-mute keys: toggle the LED on every press. */
+static int tp_mute_keys_listener(const zmk_event_t *eh) {
+    const struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
+
+    if (!ev || !ev->state) {
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+    if (ev->usage_page == CONFIG_TP_VOL_MUTE_PAGE && ev->keycode == CONFIG_TP_VOL_MUTE_KEYCODE) {
+        vol_muted = !vol_muted;
+        mute_leds_apply();
+    } else if (ev->usage_page == CONFIG_TP_MIC_MUTE_PAGE &&
+               ev->keycode == CONFIG_TP_MIC_MUTE_KEYCODE) {
+        mic_muted = !mic_muted;
+        mute_leds_apply();
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(tp_mute_keys, tp_mute_keys_listener);
+ZMK_SUBSCRIPTION(tp_mute_keys, zmk_keycode_state_changed);
+#endif

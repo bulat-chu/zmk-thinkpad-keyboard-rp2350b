@@ -36,6 +36,35 @@ config TP_POWER_LED_WAKE_MS
     int "Total duration of the wake-up blinks (ms)"
     default 1500
 
+config TP_MUTE_LEDS
+    bool "Speaker-mute and microphone-mute LEDs follow the Mute / Mic-mute keys"
+    default y
+
+config TP_MUTE_LEDS_FROM_HOST
+    bool "Mute LEDs follow the host (needs patch_zmk_led_usages.py and a script on the PC)"
+    default y
+    depends on TP_MUTE_LEDS
+    help
+      y: the LEDs show the state written by the host to the HID LED bits 5 (Mute) and 6
+         (microphone mute). On Linux: /sys/class/leds/inputN::mute and inputN::misc.
+      n: the LEDs toggle locally on the Mute / Mic-mute keys.
+
+config TP_VOL_MUTE_PAGE
+    int "HID usage page of the Mute key (12 = consumer)"
+    default 12
+
+config TP_VOL_MUTE_KEYCODE
+    hex "HID usage of the Mute key (0xE2 = consumer Mute)"
+    default 0xE2
+
+config TP_MIC_MUTE_PAGE
+    int "HID usage page of the Mic-mute key (7 = keyboard)"
+    default 7
+
+config TP_MIC_MUTE_KEYCODE
+    hex "HID usage of the Mic-mute key (0x6F = F20)"
+    default 0x6F
+
 config TP_SUSPEND_MATRIX_OFF
     bool "Stop scanning the key matrix while the USB host is suspended"
     default y
