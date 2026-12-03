@@ -4,11 +4,12 @@ Firmware for a [USB adapter](https://github.com/bulat-chu/ThinkPad-Classic-Keybo
 
 ## Features
 
-- Full ThinkPad matrix (8x16) with the keymap ported from QMK; layers: main (JP), NumPad, Fn (hold the Fn key).
+- Full ThinkPad matrix (8x16).
 - TrackPoint over PS/2: Y inversion, scroll with the middle button, restart / on-off toggle on a key in the Fn layer.
 - Caps Lock LED and the NumPad layer follow the host's Caps/Num Lock state.
-- Power LED (GPIO32, PWM): three blinks on connect/wake, slow breathing while the host sleeps.
-- While the host sleeps the matrix and the TrackPoint are switched off; only Fn and Power wake the computer.
+- Power LED (GPIO32, PWM): three blinks on connect/wake, slow breathing while the host sleeps or no activity data from the host.
+- While the host sleeps the matrix and the TrackPoint are switched off; only Fn and Power button can wake the computer.
+- Completely working microphone and speaker mute LEDs (only on linux yet, [how to set up](https://github.com/bulat-chu/zmk-thinkpad-keyboard-rp2350b/tree/main/linux)).  
 
 ## What is in this repository
 
