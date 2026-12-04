@@ -8,6 +8,7 @@ REPO="$TOP/zmk-thinkpad-keyboard-rp2350b"
 
 export ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-gnuarmemb}"
 export GNUARMEMB_TOOLCHAIN_PATH="${GNUARMEMB_TOOLCHAIN_PATH:-/usr}"
+export PIP_BREAK_SYSTEM_PACKAGES="${PIP_BREAK_SYSTEM_PACKAGES:-1}"
 
 cd "$TOP"
 west build -p auto -d build/tp_diag -s zmk.git/app -b rpi_pico2/rp2350a/m33 "$@" -- \
