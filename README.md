@@ -32,6 +32,7 @@ The forks (all on branch `tp-adapter`):
 ## Set up the workspace
 
 ```bash
+export PIP_BREAK_SYSTEM_PACKAGES="${PIP_BREAK_SYSTEM_PACKAGES:-1}"
 mkdir zmk-workspace && cd zmk-workspace
 west init -m https://github.com/bulat-chu/zmk-thinkpad-keyboard-rp2350b --mf config/west.yml .
 west update
