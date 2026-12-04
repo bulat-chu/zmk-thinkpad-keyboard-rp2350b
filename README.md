@@ -60,6 +60,7 @@ bash ./zmk-thinkpad-keyboard-rp2350b/build.sh -S zmk-usb-logging   # debug build
 ## Linux: allow the adapter to wake the computer
 
 ```bash
+cd ~/zmk-workspace/zmk-thinkpad-keyboard-rp2350b/linux/
 echo 'ACTION=="add", SUBSYSTEM=="usb", ATTR{product}=="TP-RP2350B-Diag", ATTR{power/wakeup}="enabled"' \
   | sudo tee /etc/udev/rules.d/90-tp-diag-wakeup.rules
 sudo udevadm control --reload
