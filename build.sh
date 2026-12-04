@@ -3,19 +3,8 @@
 # Extra arguments go to "west build" (for example: -S zmk-usb-logging for a debug build).
 set -euo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-WORKSPACE_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
-
-if [ -f "$WORKSPACE_DIR/.venv/bin/activate" ]; then
-  # shellcheck disable=SC1091
-  source "$WORKSPACE_DIR/.venv/bin/activate"
-elif [ -f "$SCRIPT_DIR/.venv/bin/activate" ]; then
-  # shellcheck disable=SC1091
-  source "$SCRIPT_DIR/.venv/bin/activate"
-fi
-
 TOP="$(west topdir)"
-REPO="$SCRIPT_DIR"
+REPO="$TOP/zmk-thinkpad-keyboard-rp2350b"
 
 export ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-gnuarmemb}"
 export GNUARMEMB_TOOLCHAIN_PATH="${GNUARMEMB_TOOLCHAIN_PATH:-/usr}"
