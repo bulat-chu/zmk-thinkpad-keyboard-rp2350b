@@ -29,15 +29,17 @@ The forks (all on branch `tp-adapter`):
 
 ## Requirements
 
-`git`, `cmake`, `ninja`, `dtc`, Python 3, `west` (`pip install west`) and the ARM GNU toolchain
+`git`, `cmake`, `ninja`, `dtc`, Python 3, `pip`, `west` and the ARM GNU toolchain
 (`arm-none-eabi-gcc`). The build script assumes the toolchain is in `/usr`
 (override with `GNUARMEMB_TOOLCHAIN_PATH`).
 
 ## Set up the workspace
 
 ```bash
+export PIP_BREAK_SYSTEM_PACKAGES=1
+pip install -U pip west
 mkdir zmk-workspace && cd zmk-workspace
-west init -m https://github.com/bulat-chu/zmk-thinkpad-keyboard-rp2350b --mf config/west.yml .
+west init -m [https://github.com/bulat-chu/zmk-thinkpad-keyboard-rp2350b](https://github.com/bulat-chu/zmk-thinkpad-keyboard-rp2350b) --mf config/west.yml .
 west update
 west zephyr-export
 pip install -r zephyr/scripts/requirements-base.txt
