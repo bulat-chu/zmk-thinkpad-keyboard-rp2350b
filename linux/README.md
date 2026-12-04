@@ -56,6 +56,8 @@ Run these in this folder (`linux/`).
    ```
    The status must be `active (running)`.
 
+   After installation reboot PC. 
+
 ## Test
 
 ```bash
