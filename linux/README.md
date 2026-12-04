@@ -32,6 +32,7 @@ Run these in this folder (`linux/`).
 
 2. Allow your user to write to them and create the stable names:
    ```bash
+   cd ~/zmk-workspace/zmk-thinkpad-keyboard-rp2350b/linux/
    sudo install -m 644 90-tp-diag-leds.rules /etc/udev/rules.d/
    getent group leds >/dev/null || sudo groupadd -r leds
    sudo usermod -aG leds "$USER"
@@ -46,6 +47,7 @@ Run these in this folder (`linux/`).
 
 3. Install the script and the service:
    ```bash
+   cd ~/zmk-workspace/zmk-thinkpad-keyboard-rp2350b/linux/
    install -D -m 755 tp-mute-leds.sh ~/.local/bin/tp-mute-leds.sh
    install -D -m 644 tp-mute-leds.service ~/.config/systemd/user/tp-mute-leds.service
    systemctl --user daemon-reload
@@ -58,8 +60,10 @@ Run these in this folder (`linux/`).
 
 ```bash
 echo 1 > /run/tp-adapter/vol_mute_led/brightness   # speaker LED on
+sleep 1
 echo 0 > /run/tp-adapter/vol_mute_led/brightness
 echo 1 > /run/tp-adapter/mic_mute_led/brightness   # microphone LED on
+sleep 1
 echo 0 > /run/tp-adapter/mic_mute_led/brightness
 ```
 
