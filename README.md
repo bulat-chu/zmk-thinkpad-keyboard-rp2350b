@@ -1,3 +1,5 @@
+Firmware for mine [ThinkPad-Classic-Keyboard-USB-Adapter](https://github.com/bulat-chu/ThinkPad-Classic-Keyboard-USB-Adapter)
+
 ## Features
 
 - Full ThinkPad matrix (8x16).
