@@ -47,10 +47,18 @@ pip install -r zephyr/scripts/requirements-base.txt
 ```bash
 bash ./zmk-thinkpad-keyboard-rp2350b/build.sh            # release build
 bash ./zmk-thinkpad-keyboard-rp2350b/build.sh -S zmk-usb-logging   # debug build (adds a serial log port)
+bash ./zmk-thinkpad-keyboard-rp2350b/build.sh --touchpad   # with the Synaptics PS/2 touchpad
 ```
 
 1. Hold BOOT (SW3) and either plug in the USB cable, or, if it is already plugged in, tap RESET (SW1). Then release BOOT: the drive RP2350 appears.
-2. Copy `build/tp_diag/zephyr/zmk.uf2` to that drive.
+2. Copy `build/tp_diag/zephyr/zmk.uf2` (with the touchpad: `build/tp_touchpad/zephyr/zmk.uf2`) to that drive.
+
+### Variant with the touchpad
+
+`--touchpad` adds the shield `tp_touchpad` with the
+[zmk-old-ps2-synaptics-touchpad](https://github.com/bulat-chu/zmk-old-ps2-synaptics-touchpad) module:
+GPIO33 = DATA, GPIO34 = CLK, GPIO35 = RESET (active low). These three pins are taken out of the spare
+direct inputs. Fn+F8 cycles: touchpad off, TrackPoint off and touchpad on, both off, both on.
 
 ## Changing something
 

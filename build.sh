@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Build the firmware. Run from anywhere inside the west workspace.
-# Extra arguments go to "west build" (for example: -S zmk-usb-logging for a debug build).
+# --touchpad as the first argument builds the variant with the Synaptics touchpad
+# (shield tp_touchpad on GPIO33..35) into build/tp_touchpad.
+# Other arguments go to "west build" (for example: -S zmk-usb-logging for a debug build).
 set -euo pipefail
 
 TOP="$(west topdir)"
@@ -10,11 +12,19 @@ export ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-gnuarmemb}"
 export GNUARMEMB_TOOLCHAIN_PATH="${GNUARMEMB_TOOLCHAIN_PATH:-/usr}"
 export PIP_BREAK_SYSTEM_PACKAGES="${PIP_BREAK_SYSTEM_PACKAGES:-1}"
 
+SHIELD="tp_diag"
+BUILD_DIR="build/tp_diag"
+if [ "${1:-}" = "--touchpad" ]; then
+  shift
+  SHIELD="tp_diag tp_touchpad"
+  BUILD_DIR="build/tp_touchpad"
+fi
+
 cd "$TOP"
-west build -p auto -d build/tp_diag -s zmk.git/app -b rpi_pico2/rp2350a/m33 "$@" -- \
-  -DSHIELD=tp_diag \
+west build -p auto -d "$BUILD_DIR" -s zmk.git/app -b rpi_pico2/rp2350a/m33 "$@" -- \
+  -DSHIELD="$SHIELD" \
   -DZMK_CONFIG="$REPO/config" \
-  -DZMK_EXTRA_MODULES="$TOP/zmk-modules/kb_zmk_ps2_mouse_trackpoint_driver;$REPO/modules/tp_indicators"
+  -DZMK_EXTRA_MODULES="$TOP/zmk-modules/kb_zmk_ps2_mouse_trackpoint_driver;$TOP/zmk-modules/zmk-old-ps2-synaptics-touchpad;$REPO/modules/tp_indicators"
 
 echo
-echo "Firmware: $TOP/build/tp_diag/zephyr/zmk.uf2"
+echo "Firmware: $TOP/$BUILD_DIR/zephyr/zmk.uf2"
