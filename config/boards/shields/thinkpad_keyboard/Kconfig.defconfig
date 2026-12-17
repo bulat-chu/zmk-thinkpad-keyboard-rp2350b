@@ -1,0 +1,9 @@
+if SHIELD_THINKPAD_KEYBOARD
+
+# The USB product name. Windows and macOS show it as is; Linux adds what each
+# interface is: "ThinkPad Keyboard", "ThinkPad Mouse" (TrackPoint),
+# "ThinkPad Touchpad", "ThinkPad Consumer Control".
+config ZMK_KEYBOARD_NAME
+    default "ThinkPad"
+
+endif

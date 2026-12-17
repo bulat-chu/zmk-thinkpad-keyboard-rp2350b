@@ -39,6 +39,9 @@ Run these in this folder (`linux/`).
    sudo udevadm control --reload
    sudo udevadm trigger --subsystem-match=leds --action=add
    ```
+   The rule finds the LEDs by the input device name `ThinkPad Keyboard`. If you installed it before
+   the firmware was renamed (it used to match `TP-RP2350B`), install it again.
+
    **Log out and log in again** (the new group is applied at login). Then check:
    ```bash
    id | grep leds
@@ -93,10 +96,10 @@ binds {
 | Symptom | Check |
 |---|---|
 | `Permission denied` when writing to the LED | `id | grep leds`; log out and in after `usermod`; `ls -l /sys/class/leds/input*::mute/brightness` must show group `leds` |
-| `/run/tp-adapter/` does not exist | udev rule not installed or not triggered; `cat /sys/class/leds/input*::mute/device/name` must contain `TP-RP2350B` |
+| `/run/tp-adapter/` does not exist | udev rule not installed or not triggered; `cat /sys/class/leds/input*::mute/device/name` must be `ThinkPad Keyboard` |
 | Service fails with `status=203/EXEC` | the script is not executable: `chmod +x ~/.local/bin/tp-mute-leds.sh` |
 | Writing by hand works, LEDs do not follow the sound | `pactl get-sink-mute @DEFAULT_SINK@` does not change when you press the key: the key is not bound to mute, see above; `journalctl --user -u tp-mute-leds -f` |
-| LED is on when it should be off | polarity: change `GPIO_ACTIVE_LOW` / `GPIO_ACTIVE_HIGH` of `vol_mute_led` / `mic_mute_led` in `tp_diag.overlay` and rebuild |
+| LED is on when it should be off | polarity: change `GPIO_ACTIVE_LOW` / `GPIO_ACTIVE_HIGH` of `vol_mute_led` / `mic_mute_led` in `thinkpad_keyboard.overlay` and rebuild |
 | No `::mute` / `::misc` files at all | the firmware was built without the zmk fork patch, or the adapter was not replugged after flashing |
 
 ## Remove

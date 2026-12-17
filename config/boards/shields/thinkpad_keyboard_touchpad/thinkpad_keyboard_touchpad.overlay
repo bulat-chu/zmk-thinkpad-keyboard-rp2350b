@@ -1,7 +1,7 @@
 /*
- * Add-on shield: the Synaptics PS/2 touchpad on top of tp_diag.
- * Build both together: -DSHIELD="tp_diag tp_touchpad" (bash build.sh --touchpad).
- * The keymap comes from tp_diag; Fn+F8 (&pcycle) switches the touchpad as well.
+ * Add-on shield: the Synaptics PS/2 touchpad on top of thinkpad_keyboard.
+ * Build both together: -DSHIELD="thinkpad_keyboard thinkpad_keyboard_touchpad" (bash build.sh --touchpad).
+ * The keymap comes from thinkpad_keyboard; Fn+F8 (&pcycle) switches the touchpad as well.
  *
  *   GPIO33 = touchpad DATA
  *   GPIO34 = touchpad CLK

@@ -1,2 +1,0 @@
-config SHIELD_TP_TOUCHPAD
-    def_bool $(shields_list_contains,tp_touchpad)

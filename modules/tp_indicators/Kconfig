@@ -18,12 +18,25 @@ config TP_INDICATORS
 
 if TP_INDICATORS
 
+config TP_CAPS_LED
+    bool "Caps Lock LED (devicetree label caps_led)"
+    default y
+    help
+      n: the pin is not driven by the firmware (keyboard without this LED).
+
+config TP_POWER_LED
+    bool "Power LED effects (devicetree label power_led)"
+    default y
+    help
+      n: the pin is not driven by the firmware (keyboard without this LED).
+
 config TP_NUMLOCK_LAYER
     int "Layer index that is active while host Num Lock is on"
     default 1
 
 config TP_POWER_LED_GPIO
     int "GPIO number of the power LED (must be a PWM-capable pin)"
+    depends on TP_POWER_LED
     default 32
     help
       Must match the pin used by the "power_led" devicetree node
@@ -31,23 +44,37 @@ config TP_POWER_LED_GPIO
 
 config TP_POWER_LED_SUSPEND_BLINK
     bool "Breathe the power LED while the USB host is suspended"
+    depends on TP_POWER_LED
     default y
 
 config TP_POWER_LED_BREATHE_MS
     int "Period of one breath while the host is suspended (ms)"
+    depends on TP_POWER_LED
     default 3000
 
 config TP_POWER_LED_WAKE_BLINKS
     int "Number of smooth blinks after connect / wake-up"
+    depends on TP_POWER_LED
     default 3
 
 config TP_POWER_LED_WAKE_MS
     int "Total duration of the wake-up blinks (ms)"
+    depends on TP_POWER_LED
     default 1500
 
 config TP_MUTE_LEDS
     bool "Speaker-mute and microphone-mute LEDs follow the Mute / Mic-mute keys"
     default y
+
+config TP_VOL_MUTE_LED
+    bool "Speaker-mute LED (devicetree label vol_mute_led)"
+    default y
+    depends on TP_MUTE_LEDS
+
+config TP_MIC_MUTE_LED
+    bool "Microphone-mute LED (devicetree label mic_mute_led)"
+    default y
+    depends on TP_MUTE_LEDS
 
 config TP_MUTE_LEDS_FROM_HOST
     bool "Mute LEDs follow the host (needs patch_zmk_led_usages.py and a script on the PC)"

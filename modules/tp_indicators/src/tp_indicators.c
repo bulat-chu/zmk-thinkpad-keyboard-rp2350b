@@ -17,6 +17,8 @@
  *   - While the USB host is suspended the key matrix is not scanned (kscan node label
  *     "kscan_matrix"); only the separate Fn and Power lines can wake the computer.
  * Scroll Lock has no LED on this keyboard, so nothing is driven for it.
+ * Each LED is used only if its devicetree node exists and its option is on:
+ * CONFIG_TP_CAPS_LED, CONFIG_TP_POWER_LED, CONFIG_TP_VOL_MUTE_LED, CONFIG_TP_MIC_MUTE_LED.
  */
 
 #include <zephyr/kernel.h>
@@ -62,7 +64,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define LAYER_OFF(l) zmk_keymap_layer_deactivate(zmk_keymap_layer_index_to_id(l), false)
 #endif
 
-#if DT_NODE_EXISTS(DT_NODELABEL(caps_led))
+#if IS_ENABLED(CONFIG_TP_CAPS_LED) && DT_NODE_EXISTS(DT_NODELABEL(caps_led))
 #define HAVE_CAPS_LED 1
 static const struct gpio_dt_spec caps_led = GPIO_DT_SPEC_GET(DT_NODELABEL(caps_led), gpios);
 #endif
@@ -101,11 +103,11 @@ static void caps_led_apply(void) {
 /* ---------------------------------------------------------------- mute LEDs */
 
 #if IS_ENABLED(CONFIG_TP_MUTE_LEDS)
-#if DT_NODE_EXISTS(DT_NODELABEL(vol_mute_led))
+#if IS_ENABLED(CONFIG_TP_VOL_MUTE_LED) && DT_NODE_EXISTS(DT_NODELABEL(vol_mute_led))
 #define HAVE_VOL_LED 1
 static const struct gpio_dt_spec vol_mute_led = GPIO_DT_SPEC_GET(DT_NODELABEL(vol_mute_led), gpios);
 #endif
-#if DT_NODE_EXISTS(DT_NODELABEL(mic_mute_led))
+#if IS_ENABLED(CONFIG_TP_MIC_MUTE_LED) && DT_NODE_EXISTS(DT_NODELABEL(mic_mute_led))
 #define HAVE_MIC_LED 1
 static const struct gpio_dt_spec mic_mute_led = GPIO_DT_SPEC_GET(DT_NODELABEL(mic_mute_led), gpios);
 #endif
@@ -129,7 +131,7 @@ static void mute_leds_apply(void) {}
 
 /* ---------------------------------------------------------------- power LED */
 
-#if DT_NODE_EXISTS(DT_NODELABEL(power_led))
+#if IS_ENABLED(CONFIG_TP_POWER_LED) && DT_NODE_EXISTS(DT_NODELABEL(power_led))
 #define HAVE_POWER_LED 1
 
 static const struct gpio_dt_spec power_led = GPIO_DT_SPEC_GET(DT_NODELABEL(power_led), gpios);

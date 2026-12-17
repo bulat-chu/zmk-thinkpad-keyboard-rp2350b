@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the firmware. Run from anywhere inside the west workspace.
 # --touchpad as the first argument builds the variant with the Synaptics touchpad
-# (shield tp_touchpad on GPIO33..35) into build/tp_touchpad.
+# (shield thinkpad_keyboard_touchpad on GPIO33..35) into build/thinkpad_keyboard_touchpad.
 # Other arguments go to "west build" (for example: -S zmk-usb-logging for a debug build).
 set -euo pipefail
 
@@ -12,12 +12,12 @@ export ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-gnuarmemb}"
 export GNUARMEMB_TOOLCHAIN_PATH="${GNUARMEMB_TOOLCHAIN_PATH:-/usr}"
 export PIP_BREAK_SYSTEM_PACKAGES="${PIP_BREAK_SYSTEM_PACKAGES:-1}"
 
-SHIELD="tp_diag"
-BUILD_DIR="build/tp_diag"
+SHIELD="thinkpad_keyboard"
+BUILD_DIR="build/thinkpad_keyboard"
 if [ "${1:-}" = "--touchpad" ]; then
   shift
-  SHIELD="tp_diag tp_touchpad"
-  BUILD_DIR="build/tp_touchpad"
+  SHIELD="thinkpad_keyboard thinkpad_keyboard_touchpad"
+  BUILD_DIR="build/thinkpad_keyboard_touchpad"
 fi
 
 cd "$TOP"

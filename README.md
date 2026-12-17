@@ -8,12 +8,15 @@ Firmware for [ThinkPad-Classic-Keyboard-USB-Adapter](https://github.com/bulat-ch
 - Power LED (GPIO32, PWM): three blinks on connect/wake, slow breathing while the host sleeps or no activity data from the host.
 - While the host sleeps the matrix and the TrackPoint are switched off; only Fn and Power button can wake the computer.
 - Completely working microphone and speaker mute LEDs (only on linux yet, [how to set up](https://github.com/bulat-chu/zmk-thinkpad-keyboard-rp2350b/tree/main/linux)).  
+- Optional Synaptics PS/2 touchpad (variant `thinkpad_keyboard_touchpad`). Fn+F8 cycles: touchpad off, TrackPoint off and touchpad on, both off, both on.
+- Each LED can be switched off in the firmware for a keyboard without it (see below).
 
 ## What is in this repository
 
 - `config/west.yml`: west manifest. It pins the forks that carry the changes.
-- `config/boards/shields/tp_diag/`: shield (overlay, keymap, conf).
-- `modules/tp_indicators/`: own module (Caps Lock LED, NumLock layer, power LED, sleep handling).
+- `config/boards/shields/thinkpad_keyboard/`: shield (overlay, keymap, conf).
+- `config/boards/shields/thinkpad_keyboard_touchpad/`: add-on shield with the touchpad, built together with `thinkpad_keyboard`.
+- `modules/tp_indicators/`: own module (Caps Lock LED, NumLock layer, power LED, sleep handling, Fn+F8 cycle).
 - `build.sh`: build script.
 
 The forks (all on branch `tp-adapter`):
@@ -23,7 +26,9 @@ The forks (all on branch `tp-adapter`):
 | `zmk` | zmkfirmware/zmk | matrix scan: Hi-Z columns, debounce |
 | `zephyr` | zmkfirmware/zephyr | GPIO32..47 driver, faster GPIO interrupt handler |
 | `hal_rpi_pico` | zephyrproject-rtos/hal_rpi_pico | longer crystal start-up delay |
-| `kb_zmk_ps2_mouse_trackpoint_driver` | PS/2 TrackPoint driver | buttons, scroll, restart/toggle/sleep |
+| `kb_zmk_ps2_mouse_trackpoint_driver` | PS/2 TrackPoint driver | buttons, scroll, restart/toggle/sleep, on/off for Fn+F8 |
+
+The touchpad module [zmk-old-ps2-synaptics-touchpad](https://github.com/bulat-chu/zmk-old-ps2-synaptics-touchpad) is on branch `main`.
 
 ## Requirements
 
@@ -51,14 +56,38 @@ bash ./zmk-thinkpad-keyboard-rp2350b/build.sh --touchpad   # with the Synaptics 
 ```
 
 1. Hold BOOT (SW3) and either plug in the USB cable, or, if it is already plugged in, tap RESET (SW1). Then release BOOT: the drive RP2350 appears.
-2. Copy `build/tp_diag/zephyr/zmk.uf2` (with the touchpad: `build/tp_touchpad/zephyr/zmk.uf2`) to that drive.
+2. Copy `build/thinkpad_keyboard/zephyr/zmk.uf2` (with the touchpad: `build/thinkpad_keyboard_touchpad/zephyr/zmk.uf2`) to that drive.
 
 ### Variant with the touchpad
 
-`--touchpad` adds the shield `tp_touchpad` with the
+`--touchpad` adds the shield `thinkpad_keyboard_touchpad` with the
 [zmk-old-ps2-synaptics-touchpad](https://github.com/bulat-chu/zmk-old-ps2-synaptics-touchpad) module:
 GPIO33 = DATA, GPIO34 = CLK, GPIO35 = RESET (active low). These three pins are taken out of the spare
 direct inputs. Fn+F8 cycles: touchpad off, TrackPoint off and touchpad on, both off, both on.
+
+### Names on the computer
+
+The USB product name is `ThinkPad`, the manufacturer string is empty.
+Windows and macOS show `ThinkPad`. Linux adds what each part is:
+`ThinkPad Keyboard`, `ThinkPad Mouse` (the TrackPoint), `ThinkPad Touchpad`, `ThinkPad Consumer Control`.
+The name is set by `ZMK_KEYBOARD_NAME` in `config/boards/shields/thinkpad_keyboard/Kconfig.defconfig`,
+the empty manufacturer by `CONFIG_USB_DEVICE_MANUFACTURER=""` in `thinkpad_keyboard.conf`.
+
+### Keyboard without some LEDs
+
+Add to `config/boards/shields/thinkpad_keyboard/thinkpad_keyboard.conf` what the keyboard does not have:
+
+```
+CONFIG_TP_CAPS_LED=n        # Caps Lock LED (GPIO4)
+CONFIG_TP_POWER_LED=n       # power LED (GPIO32)
+CONFIG_TP_VOL_MUTE_LED=n    # speaker-mute LED (GPIO3)
+CONFIG_TP_MIC_MUTE_LED=n    # microphone-mute LED (GPIO5)
+CONFIG_TP_MUTE_LEDS=n       # both mute LEDs
+```
+
+The firmware then does not drive that pin. GPIO3, 4 and 5 are still set to "LED off" at start-up by
+`leds_off_hog` in the overlay; remove a pin from it if it is used for something else.
+The NumLock layer and the sleep handling keep working without the LEDs.
 
 ## Changing something
 
@@ -71,7 +100,7 @@ direct inputs. Fn+F8 cycles: touchpad off, TrackPoint off and touchpad on, both 
 
 ```bash
 cd ~/zmk-workspace/zmk-thinkpad-keyboard-rp2350b/linux/
-echo 'ACTION=="add", SUBSYSTEM=="usb", ATTR{product}=="TP-RP2350B-Diag", ATTR{power/wakeup}="enabled"' \
+echo 'ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1d50", ATTR{idProduct}=="615e", ATTR{product}=="ThinkPad", ATTR{power/wakeup}="enabled"' \
   | sudo tee /etc/udev/rules.d/90-tp-diag-wakeup.rules
 sudo udevadm control --reload
 ```
