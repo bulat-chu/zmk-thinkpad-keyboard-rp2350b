@@ -1,0 +1,11 @@
+description: |
+  ThinkPad Fn+F8: steps through the pointing devices.
+    1st press: touchpad off (TrackPoint only)
+    2nd press: TrackPoint off, touchpad on
+    3rd press: both off
+    4th press: both on again
+  Without a touchpad in the build it switches the TrackPoint on and off.
+
+compatible: "zmk,behavior-pointing-cycle"
+
+include: zero_param.yaml

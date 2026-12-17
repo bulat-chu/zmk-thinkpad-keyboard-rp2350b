@@ -49,6 +49,11 @@
             compatible = "zmk,behavior-mouse-setting";
             #binding-cells = <1>;
         };
+        /* Fn+F8: TrackPoint only -> touchpad only -> both off -> both on */
+        pcycle: pointing_cycle {
+            compatible = "zmk,behavior-pointing-cycle";
+            #binding-cells = <0>;
+        };
     };
 
 		keymap {
@@ -85,7 +90,7 @@
 		fn_layer {
 			bindings = <
 				&none           &none         &kp C_STOP      &none         &none           &none            &none         &none         &kp CK_LNCH1  &kp C_SLEEP   &none			   &none         &none                &kp CK_RFKILL		&kp C_MEDIA_VIDEOPHONE &none
-				&none           &none         &kp C_BRI_UP    &none         &none           &none            &none         &none         &none         &kp C_AL_LOCK &kp CK_SCRSVR     &none         &ms MS_TP_TOGGLE     &ms MS_TP_RESTART &kp C_EJECT   	  &none
+				&none           &none         &kp C_BRI_UP    &none         &none           &none            &none         &none         &none         &kp C_AL_LOCK &kp CK_SCRSVR     &none         &pcycle             &ms MS_TP_RESTART &kp C_EJECT   	  &none
 				&none           &none         &none           &trans        &none           &none            &none         &none         &none         &none         &kp CK_BATT       &none         &none                    &kp CK_DISP   &none             &none
 				&kp KP_NUMLOCK  &none         &none           &none         &none           &none            &none         &none         &none         &none         &none             &none         &none                    &none         &none             &none
 				&none           &none         &kp C_PREV      &none         &none           &none            &kp C_NEXT    &none         &kp C_PP      &none         &none             &none         &none                &kp C_AC_SEARCH   &kp C_AC_SEARCH   &none
