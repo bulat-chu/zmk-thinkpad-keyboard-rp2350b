@@ -65,14 +65,6 @@ bash ./zmk-thinkpad-keyboard-rp2350b/build.sh --touchpad   # with the Synaptics 
 GPIO33 = DATA, GPIO34 = CLK, GPIO35 = RESET (active low). These three pins are taken out of the spare
 direct inputs. Fn+F8 cycles: touchpad off, TrackPoint off and touchpad on, both off, both on.
 
-### Names on the computer
-
-The USB product name is `ThinkPad`, the manufacturer `DIY`.
-Windows and macOS show `ThinkPad`, `lsusb` shows `DIY ThinkPad`. Linux names the parts
-`DIY ThinkPad Keyboard`, `DIY ThinkPad Mouse` (the TrackPoint), `DIY ThinkPad Touchpad`,
-`DIY ThinkPad Consumer Control`.
-The name is set by `ZMK_KEYBOARD_NAME` in `config/boards/shields/thinkpad_keyboard/Kconfig.defconfig`,
-the manufacturer by `CONFIG_USB_DEVICE_MANUFACTURER` in `thinkpad_keyboard.conf`.
 
 ### Keyboard without some LEDs
 
