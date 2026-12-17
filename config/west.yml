@@ -59,5 +59,12 @@ manifest:
       revision: tp-adapter          # later: pin to a commit SHA
       path: zmk-modules/kb_zmk_ps2_mouse_trackpoint_driver
 
+    # Synaptics PS/2 touchpad (PIO receive, Precision Touchpad HID, on/off for Fn+F8).
+    # Does nothing until a "zmk,input-touchpad-synaptics-ps2" node is enabled in the overlay.
+    - name: zmk-old-ps2-synaptics-touchpad
+      remote: fork
+      revision: main                # later: pin to a commit SHA
+      path: zmk-modules/zmk-old-ps2-synaptics-touchpad
+
   self:
     path: zmk-thinkpad-keyboard-rp2350b
