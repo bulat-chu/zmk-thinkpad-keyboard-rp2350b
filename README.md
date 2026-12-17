@@ -67,11 +67,12 @@ direct inputs. Fn+F8 cycles: touchpad off, TrackPoint off and touchpad on, both 
 
 ### Names on the computer
 
-The USB product name is `ThinkPad`, the manufacturer string is empty.
-Windows and macOS show `ThinkPad`. Linux adds what each part is:
-`ThinkPad Keyboard`, `ThinkPad Mouse` (the TrackPoint), `ThinkPad Touchpad`, `ThinkPad Consumer Control`.
+The USB product name is `ThinkPad`, the manufacturer `DIY`.
+Windows and macOS show `ThinkPad`, `lsusb` shows `DIY ThinkPad`. Linux names the parts
+`DIY ThinkPad Keyboard`, `DIY ThinkPad Mouse` (the TrackPoint), `DIY ThinkPad Touchpad`,
+`DIY ThinkPad Consumer Control`.
 The name is set by `ZMK_KEYBOARD_NAME` in `config/boards/shields/thinkpad_keyboard/Kconfig.defconfig`,
-the empty manufacturer by `CONFIG_USB_DEVICE_MANUFACTURER=""` in `thinkpad_keyboard.conf`.
+the manufacturer by `CONFIG_USB_DEVICE_MANUFACTURER` in `thinkpad_keyboard.conf`.
 
 ### Keyboard without some LEDs
 
