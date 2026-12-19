@@ -66,5 +66,12 @@ manifest:
       revision: main                # later: pin to a commit SHA
       path: zmk-modules/zmk-old-ps2-synaptics-touchpad
 
+    # ThinkPad X201 Tablet status bar (panel driver, LEDs, own USB HID interface; Linux daemon).
+    # Does nothing until a "zmk,kscan-x201t-panel" node is enabled (shield thinkpad_keyboard_statusbar).
+    - name: zmk-X201T-statusbar
+      remote: fork
+      revision: main                # later: pin to a commit SHA
+      path: zmk-modules/zmk-X201T-statusbar
+
   self:
     path: zmk-thinkpad-keyboard-rp2350b

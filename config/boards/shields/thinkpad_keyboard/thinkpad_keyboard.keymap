@@ -18,6 +18,15 @@
 #define CK_DISP   (ZMK_HID_USAGE(HID_USAGE_CONSUMER, 0xEB))
 #define CK_LNCH1  (ZMK_HID_USAGE(HID_USAGE_CONSUMER, 0x9C))
 
+/* Extra keys of add-on shields: thinkpad_keyboard_statusbar.keymap defines these and
+ * includes this file. Empty for the plain keyboard. */
+#ifndef TP_EXTRA_TRANSFORM
+#define TP_EXTRA_TRANSFORM
+#define TP_EXTRA_DEFAULT
+#define TP_EXTRA_NUMPAD
+#define TP_EXTRA_FN
+#endif
+
 / {
     default_transform: keymap_transform_0 {
         compatible = "zmk,matrix-transform";
@@ -33,6 +42,7 @@
             RC(6,0) RC(6,1) RC(6,2) RC(6,3) RC(6,4) RC(6,5) RC(6,6) RC(6,7) RC(6,8) RC(6,9) RC(6,10) RC(6,11) RC(6,12) RC(6,13) RC(6,14) RC(6,15)
             RC(7,0) RC(7,1) RC(7,2) RC(7,3) RC(7,4) RC(7,5) RC(7,6) RC(7,7) RC(7,8) RC(7,9) RC(7,10) RC(7,11) RC(7,12) RC(7,13) RC(7,14) RC(7,15)
             RC(8,0) RC(8,1)
+            TP_EXTRA_TRANSFORM
         >;
     };
 
@@ -70,6 +80,7 @@
 				&kp PSCRN       &none         &kp END         &none         &kp PG_DN       &kp N1           &kp F12       &kp N2        &kp F11       &kp N3        &kp N0            &kp N4        &kp N9                   &kp F10       &kp N8            &kp N7
 				&none           &none         &none           &none         &kp K_APP       &kp A            &none         &kp S         &kp C_MUTE    &kp D         &kp SEMI          &kp F         &kp L                    &none         &kp K             &kp J
 				&pwr_ht K_POWER 0             &mo 2
+				TP_EXTRA_DEFAULT
 			>;
 		};
 
@@ -84,6 +95,7 @@
 				&trans          &trans        &trans          &trans        &trans          &trans           &trans        &trans        &trans        &trans        &kp KP_SLASH      &trans        &kp KP_N9                &trans        &kp KP_N8         &kp KP_N7
 				&trans          &trans        &trans          &trans        &trans          &trans           &trans        &trans        &trans        &trans        &kp KP_MINUS      &trans        &kp KP_N3                &trans        &kp KP_N2         &kp KP_N1
 				&trans          &trans
+				TP_EXTRA_NUMPAD
 			>;
 		};
 
@@ -98,6 +110,7 @@
 				&kp SYSREQ      &none         &kp C_BRI_DN    &none         &none           &kp F13          &none         &kp F14       &none         &kp F15       &none             &kp F16       &none                    &none         &none             &none
 				&none           &none         &none           &none         &none           &none            &none         &none         &none         &kp F20       &none             &none         &none                    &none         &none             &none
 				&trans          &trans
+				TP_EXTRA_FN
 			>;
 		};
 	};

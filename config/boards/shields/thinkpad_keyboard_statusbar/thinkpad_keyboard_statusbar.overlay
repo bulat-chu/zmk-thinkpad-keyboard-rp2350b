@@ -1,0 +1,58 @@
+/*
+ * Add-on shield: ThinkPad X201 Tablet status bar panel (bezel buttons and LEDs) on top of
+ * thinkpad_keyboard (with or without thinkpad_keyboard_touchpad). Build:
+ *   bash build.sh --statusbar              keyboard + status bar
+ *   bash build.sh --touchpad --statusbar   keyboard + touchpad + status bar
+ * The keymap is thinkpad_keyboard_statusbar.keymap (build.sh selects it).
+ *
+ * Upper GPIOs, packed in order:
+ *   GPIO32     power LED (thinkpad_keyboard)
+ *   GPIO33..35 touchpad DATA / CLK / RESET (thinkpad_keyboard_touchpad; unused without it)
+ *   GPIO36     status bar I2C SDA  -> panel ATmega48 PC4
+ *   GPIO37     status bar I2C SCL  -> panel ATmega48 PC5
+ *   GPIO38..47 spare direct inputs (kscan_hi below)
+ * The drive, Wi-Fi, Bluetooth, WWAN and power LEDs are driven by the panel ATmega48 too
+ * (patched panel firmware, register 0x84), so they need no GPIOs of their own.
+ * Panel power: 3.3 V. External 4.7 kOhm pull-ups on SDA and SCL are recommended.
+ *
+ * This overlay must come after thinkpad_keyboard_touchpad in SHIELD (build.sh does that).
+ */
+#include <dt-bindings/gpio/gpio.h>
+
+/* GPIO33..37 are not spare direct inputs any more. GPIO33..35 are taken out also without the
+ * touchpad: a devicetree overlay cannot test which other shields are built. Without the touchpad
+ * they can be added back here, before GPIO38. */
+&kscan_hi {
+    input-gpios
+        = <&gpio1 6  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* GPIO38 */
+        , <&gpio1 7  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* GPIO39 */
+        , <&gpio1 8  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* GPIO40 */
+        , <&gpio1 9  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* GPIO41 */
+        , <&gpio1 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* GPIO42 */
+        , <&gpio1 11 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* GPIO43 */
+        , <&gpio1 12 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* GPIO44 */
+        , <&gpio1 13 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* GPIO45 */
+        , <&gpio1 14 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* GPIO46 */
+        , <&gpio1 15 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)> /* GPIO47 */
+        ;
+};
+
+/* Row 10 = panel buttons: col 0 tablet menu, 1 lock, 2 rotate, 3 undo arrow */
+&kscan_composite {
+    rows = <11>;
+
+    panel {
+        kscan = <&kscan_panel>;
+        row-offset = <10>;
+    };
+};
+
+/ {
+    kscan_panel: kscan_panel {
+        compatible = "zmk,kscan-x201t-panel";
+        sda-gpios = <&gpio1 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>; /* GPIO36 */
+        scl-gpios = <&gpio1 5 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>; /* GPIO37 */
+        /* panel inputs per column: PD0 menu, PD1 lock, PD3 rotate, PC0 undo arrow */
+        inputs = <0 1 3 8>;
+    };
+};

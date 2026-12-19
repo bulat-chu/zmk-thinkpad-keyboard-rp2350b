@@ -7,4 +7,13 @@ if SHIELD_THINKPAD_KEYBOARD
 config ZMK_KEYBOARD_NAME
     default "ThinkPad"
 
+# USB HID interfaces: HID_0 keyboard / mouse (ZMK), then the touchpad in PTP mode
+# (thinkpad_keyboard_touchpad), then the status bar (thinkpad_keyboard_statusbar).
+config USB_HID_DEVICE_COUNT
+    default 3 if ZMK_INPUT_TOUCHPAD_SYNAPTICS_PS2_PTP && X201T_STATUSBAR_HOST_LEDS
+    default 2 if ZMK_INPUT_TOUCHPAD_SYNAPTICS_PS2_PTP || X201T_STATUSBAR_HOST_LEDS
+
+config X201T_STATUSBAR_HID_DEVICE
+    default "HID_2" if ZMK_INPUT_TOUCHPAD_SYNAPTICS_PS2_PTP
+
 endif

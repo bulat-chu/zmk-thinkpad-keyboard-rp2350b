@@ -1,0 +1,19 @@
+/*
+ * Keymap of thinkpad_keyboard with the X201 Tablet status bar panel.
+ * It is thinkpad_keyboard.keymap plus row 10 (the four panel buttons, positions 130..133).
+ *
+ *   panel button     default layer      NumPad layer   Fn layer
+ *   tablet menu      F17                (same)         (same)
+ *   lock             C_AL_LOCK          (same)         (same)
+ *   rotate           F18                (same)         (same)
+ *   undo arrow       F19                (same)         (same)
+ *
+ * Linux keysyms: F17 = XF86Launch8, F18 = XF86Launch9, F19 = F19, C_AL_LOCK = XF86ScreenSaver.
+ * Bind them in your desktop / window manager.
+ */
+#define TP_EXTRA_TRANSFORM RC(10,0) RC(10,1) RC(10,2) RC(10,3)
+#define TP_EXTRA_DEFAULT &kp F17 &kp C_AL_LOCK &kp F18 &kp F19
+#define TP_EXTRA_NUMPAD &trans &trans &trans &trans
+#define TP_EXTRA_FN &trans &trans &trans &trans
+
+#include "../thinkpad_keyboard/thinkpad_keyboard.keymap"
