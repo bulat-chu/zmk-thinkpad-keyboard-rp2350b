@@ -24,7 +24,7 @@ cd "$TOP"
 west build -p auto -d "$BUILD_DIR" -s zmk.git/app -b rpi_pico2/rp2350a/m33 "$@" -- \
   -DSHIELD="$SHIELD" \
   -DZMK_CONFIG="$REPO/config" \
-  -DZMK_EXTRA_MODULES="$TOP/zmk-modules/kb_zmk_ps2_mouse_trackpoint_driver;$TOP/zmk-modules/zmk-old-ps2-synaptics-touchpad;$REPO/modules/tp_indicators"
+  -DZMK_EXTRA_MODULES="$TOP/zmk-modules/kb_zmk_ps2_mouse_trackpoint_driver;$TOP/zmk-modules/zmk-old-ps2-synaptics-touchpad;$REPO/modules/tp_kbd_led"
 
 echo
 echo "Firmware: $TOP/$BUILD_DIR/zephyr/zmk.uf2"

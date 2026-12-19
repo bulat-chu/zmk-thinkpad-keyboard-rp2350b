@@ -7,7 +7,7 @@ config TP_POINTING_CYCLE
       Needs the TrackPoint module with zmk_mouse_ps2_set_enabled(); the touchpad
       (zmk-old-ps2-synaptics-touchpad) is optional.
 
-config TP_INDICATORS
+config TP_KBD_LED
     bool "Caps Lock LED and NumLock layer follow the host, power LED effects"
     default y
     select ZMK_HID_INDICATORS
@@ -16,7 +16,7 @@ config TP_INDICATORS
       (devicetree node label "caps_led") and keeps a layer active while the
       host Num Lock is on. Also animates the power LED (label "power_led").
 
-if TP_INDICATORS
+if TP_KBD_LED
 
 config TP_CAPS_LED
     bool "Caps Lock LED (devicetree label caps_led)"

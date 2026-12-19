@@ -16,7 +16,7 @@ Firmware for [ThinkPad-Classic-Keyboard-USB-Adapter](https://github.com/bulat-ch
 - `config/west.yml`: west manifest. It pins the forks that carry the changes.
 - `config/boards/shields/thinkpad_keyboard/`: shield (overlay, keymap, conf).
 - `config/boards/shields/thinkpad_keyboard_touchpad/`: add-on shield with the touchpad, built together with `thinkpad_keyboard`.
-- `modules/tp_indicators/`: own module (Caps Lock LED, NumLock layer, power LED, sleep handling, Fn+F8 cycle).
+- `modules/tp_kbd_led/`: own module (Caps Lock LED, NumLock layer, power LED, sleep handling, Fn+F8 cycle).
 - `build.sh`: build script.
 
 The forks (all on branch `tp-adapter`):
@@ -87,7 +87,7 @@ The NumLock layer and the sleep handling keep working without the LEDs.
 1. Edit and commit in the right project (for example `cd zephyr && git checkout tp-adapter`), then push.
 2. For reproducible builds, pin each project in `config/west.yml` to a commit SHA
    (`west list -f "{name} {sha}"`) instead of the branch name, then `west update`.
-3. Changes to the shield or to `tp_indicators` are edited here and committed in this repository.
+3. Changes to the shield or to `tp_kbd_led` are edited here and committed in this repository.
 
 ## Linux: allow the adapter to wake the computer
 

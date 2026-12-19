@@ -1,5 +1,5 @@
 /*
- * Follow host lock state and animate the power LED:
+ * Keyboard LEDs and keyboard behaviour around them (module tp_kbd_led):
  *   - Caps Lock LED (devicetree label "caps_led")
  *   - NumLock layer: layer TP_NUMLOCK_LAYER is active while host Num Lock is on
  *   - Power LED (devicetree label "power_led", hardware PWM):
@@ -264,7 +264,7 @@ static void power_led_update(void) {
 
 /* --------------------------------------------------------------------- init */
 
-static int tp_indicators_init(void) {
+static int tp_kbd_led_init(void) {
 #ifdef HAVE_CAPS_LED
     if (!gpio_is_ready_dt(&caps_led)) {
         LOG_ERR("Caps LED GPIO not ready");
@@ -294,9 +294,9 @@ static int tp_indicators_init(void) {
     return 0;
 }
 
-SYS_INIT(tp_indicators_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
+SYS_INIT(tp_kbd_led_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 
-static int tp_indicators_listener(const zmk_event_t *eh) {
+static int tp_kbd_led_listener(const zmk_event_t *eh) {
     const struct zmk_hid_indicators_changed *ev = as_zmk_hid_indicators_changed(eh);
     if (!ev) {
         return ZMK_EV_EVENT_BUBBLE;
@@ -326,8 +326,8 @@ static int tp_indicators_listener(const zmk_event_t *eh) {
     return ZMK_EV_EVENT_BUBBLE;
 }
 
-ZMK_LISTENER(tp_indicators, tp_indicators_listener);
-ZMK_SUBSCRIPTION(tp_indicators, zmk_hid_indicators_changed);
+ZMK_LISTENER(tp_kbd_led, tp_kbd_led_listener);
+ZMK_SUBSCRIPTION(tp_kbd_led, zmk_hid_indicators_changed);
 
 static int tp_usb_listener(const zmk_event_t *eh) {
     usb_suspended = zmk_usb_get_status() == USB_DC_SUSPEND;

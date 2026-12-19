@@ -8,7 +8,7 @@
  * Matrix: rows 0..7 = SENSE0..7, cols 0..15 = DRV0..15.
  * Row 8: col 0 = PWRSWITCH, col 1 = HOTKEY (Fn).
  *
- * Layer 0: main JP, 1: NumPad (active while host Num Lock is on, see tp_indicators module), 2: Fn (hold Fn key).
+ * Layer 0: main JP, 1: NumPad (active while host Num Lock is on, see tp_kbd_led module), 2: Fn (hold Fn key).
  */
 
 /* Raw consumer usages copied from the QMK custom keycodes */
